@@ -1,50 +1,39 @@
-<p align="center">
-  <img src="assets/readme-cover.svg" alt="Model Card Check cover" width="100%" />
-</p>
-
 # Model Card Check
 
-![stack](https://img.shields.io/badge/stack-Python-2563eb?style=flat-square) ![python](https://img.shields.io/badge/python-3.11-16a34a?style=flat-square) ![license](https://img.shields.io/badge/license-MIT-dc2626?style=flat-square) ![ci](https://img.shields.io/badge/ci-GitHub%20Actions-7c3aed?style=flat-square)
+![Model Card Check cover](assets/readme-cover.svg)
 
-Lint model cards for missing evaluation, limitations, and intended-use sections.
+Lint model cards for missing evaluation, limitations, and intended-use sections. In practice it is a narrow guardrail for model evaluation, traces, retrieval, and prompt review: one command, a concrete report, and very little ceremony.
 
-## Why it exists
+## Model Card Check catches
 
-Small review tasks are easy to skip when the signal lives in notes, spreadsheets, or loosely formatted exports. `model-card-check` turns those checks into a repeatable command with plain findings and CI-friendly exit codes.
+- `missing-limitations` (high): limitations section is missing. Fix: Document failure modes and boundaries..
+- `missing-evaluation` (medium): evaluation details are missing. Fix: Add dataset, metric, and benchmark context..
+- `intended-use-unknown` (low): intended use is unclear. Fix: Define supported and unsupported use cases..
 
-## Quick run
+## A normal pass
 
 ```bash
+git clone https://github.com/mertefekurt/model-card-check.git
+cd model-card-check
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install -e ".[dev]"
 model-card-check examples/sample.txt
-model-card-check examples/sample.txt --json --fail-on medium
+model-card-check examples/sample.txt --json
 ```
 
-## Rule set
+The input can be text, JSON, JSONL, or CSV. Use `--json` when another script needs the result instead of a Markdown report.
 
-| Rule | Severity | What it catches |
-| --- | --- | --- |
-| `missing-limitations` | high | limitations section is missing |
-| `missing-evaluation` | medium | evaluation details are missing |
-| `intended-use-unknown` | low | intended use is unclear |
-
-## Input
-
-The reader accepts plain text, JSON, JSONL, and CSV. That keeps it useful for hand-written notes, review exports, and small automation jobs.
-
-## Sample risky input
+## A deliberately bad line
 
 ```text
-examples/sample.txt
+
 ```
 
-## Development
+## Maintainer loop
 
 ```bash
-python -m pip install -e ".[dev]"
 ruff check .
 pytest
 python -m model_card_check --help
 ```
-
-`cli.py` handles arguments, `core.py` reads and evaluates records, and `rules.py` keeps the Model Card Check policy easy to review.
