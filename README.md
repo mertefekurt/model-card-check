@@ -1,72 +1,50 @@
-# model-card-check
+<p align="center">
+  <img src="assets/readme-cover.svg" alt="Model Card Check cover" width="100%" />
+</p>
 
-`model-card-check` is a small local CLI that lint model cards for missing evaluation, limitations, and intended-use sections.
+# Model Card Check
 
-## Why it is useful
+![stack](https://img.shields.io/badge/stack-Python-2563eb?style=flat-square) ![python](https://img.shields.io/badge/python-3.11-16a34a?style=flat-square) ![license](https://img.shields.io/badge/license-MIT-dc2626?style=flat-square) ![ci](https://img.shields.io/badge/ci-GitHub%20Actions-7c3aed?style=flat-square)
 
-Model cards are useful only when they describe behavior and boundaries. This CLI checks markdown model cards for common missing pieces.
+Lint model cards for missing evaluation, limitations, and intended-use sections.
 
-## Key features
+## Why it exists
 
-- reads text, JSON, JSONL, or CSV inputs
-- returns Markdown or JSON reports
-- supports severity-based CI exit codes
-- keeps all checks deterministic and offline
-- includes focused rules for this project:
-- `missing-limitations`: limitations section is missing
-- `missing-evaluation`: evaluation details are missing
-- `intended-use-unknown`: intended use is unclear
+Small review tasks are easy to skip when the signal lives in notes, spreadsheets, or loosely formatted exports. `model-card-check` turns those checks into a repeatable command with plain findings and CI-friendly exit codes.
 
-## Installation
+## Quick run
 
 ```bash
 python -m pip install -e ".[dev]"
-```
-
-## Usage
-
-```bash
 model-card-check examples/sample.txt
-model-card-check examples/sample.txt --json
-model-card-check path/to/input.txt --fail-on medium --out report.md
-python -m model_card_check --help
+model-card-check examples/sample.txt --json --fail-on medium
 ```
 
-Example input:
+## Rule set
+
+| Rule | Severity | What it catches |
+| --- | --- | --- |
+| `missing-limitations` | high | limitations section is missing |
+| `missing-evaluation` | medium | evaluation details are missing |
+| `intended-use-unknown` | low | intended use is unclear |
+
+## Input
+
+The reader accepts plain text, JSON, JSONL, and CSV. That keeps it useful for hand-written notes, review exports, and small automation jobs.
+
+## Sample risky input
 
 ```text
-# Model Card
-Accuracy 92%. Limitations missing. Intended use unknown.
+examples/sample.txt
 ```
 
-## CLI options
-
-```text
-model-card-check INPUT [--format auto|text|jsonl|csv|json] [--json]
-             [--fail-on low|medium|high] [--out PATH]
-```
-
-`INPUT` is any model card markdown. The tool exits with code `2` when findings meet the selected
-threshold, which makes it easy to use in GitHub Actions or release checks.
-
-## Workflow
-
-```mermaid
-flowchart LR
-    A[input file] --> B[format reader]
-    B --> C[project-specific rules]
-    C --> D[risk score]
-    D --> E[Markdown or JSON report]
-```
-
-## Tests
+## Development
 
 ```bash
+python -m pip install -e ".[dev]"
 ruff check .
 pytest
 python -m model_card_check --help
 ```
 
-## License
-
-MIT
+`cli.py` handles arguments, `core.py` reads and evaluates records, and `rules.py` keeps the Model Card Check policy easy to review.
